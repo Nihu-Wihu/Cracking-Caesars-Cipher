@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Cracking Caesar's Cipher</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Courier New", monospace;
+    }
+    .box {
+      width: 650px;
+      height: 450px;
+      overflow-y: auto;
+      background: #fff;
+      color: #111;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      white-space: pre-wrap;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .blue { color: #2563eb; }
+    input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font: inherit;
+      color: #2563eb;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box" id="box">
+    <div id="log"></div>
+    <input id="in" placeholder="Type here and press Enter..." autofocus />
+  </div>
+
+  <script>
+    const log = document.getElementById("log");
+    const box = document.getElementById("box");
+    const input = document.getElementById("in");
+
+    // Global variables matching the Python starter code
+    let initialPosition = 0;
+    let shiftedPosition = 0;
+    let key = 0;
+    const lettersLower = "abcdefghijklmnopqrstuvwxyz";
+    const lettersUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const numbers = "0123456789";
+    const symbols = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+    const possibleCharacters = lettersLower + lettersUpper + numbers + symbols;
+
+    let step = 0;
+    let initialMessage = "";
+
+    function say(t) {
+      log.textContent += t + "\n";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function reply(t) {
+      log.textContent += "\n";
+      const span = document.createElement("span");
+      span.className = "blue";
+      span.textContent = t;
+      log.appendChild(span);
+      log.appendChild(document.createTextNode("\n"));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Define the function called decrypt
+    function decrypt() {
+      shiftedPosition = initialPosition - key;
+    }
+
+    // Define the function called wraparound
+    function wraparound() {
+      if (shiftedPosition < 0) {
+        shiftedPosition = shiftedPosition + possibleCharacters.length;
+      }
+    }
+
+    // Introduction
+    say("Welcome! This program will crack the Caesar cipher and figure out any secret message that was encrypted with the Caesar cipher. Type in your encrypted message and this program will print all of the key possibilities of your message below. \n\nYour message can only include the following characters: " + possibleCharacters + "\n\nWhat is your encrypted message?");
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const val = input.value;
+      input.value = "";
+      reply(val);
+
+      if (step === 0) {
+        // Receive user input
+        initialMessage = val;
+        say("\nPress enter to generate all of the key possibilities for your encrypted message.");
+        step = 1;
+      } else if (step === 1) {
+        // Cycle through all possible keys
+        for (key = 0; key < possibleCharacters.length; key++) {
+          let shiftedMessage = "";
+
+          // Decrypt the message
+          for (const character of initialMessage) {
+            if (possibleCharacters.includes(character)) {
+              initialPosition = possibleCharacters.indexOf(character);
+              decrypt();
+              wraparound();
+
+              shiftedMessage = shiftedMessage + possibleCharacters[shiftedPosition];
+            } else {
+              shiftedMessage = shiftedMessage + character;
+            }
+          }
+
+          // Print the shifted message
+          say(`Key #${key}: ${shiftedMessage}`);
+        }
+
+        // Closing message
+        say("\nNow scroll through all of the key possibilities above and find the readable plaintext message.");
+        input.remove();
+      }
+    });
+  </script>
+</body>
+</html>
